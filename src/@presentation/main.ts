@@ -24,8 +24,12 @@ async function bootstrap() {
 
     console.log('✅ NestJS application created')
 
+    const configService = app.get(EnvService)
+    const webUrl = configService.get('WEB_URL') || 'https://deck-smd.vercel.app'
+
     app.enableCors({
-      origin: ['http://localhost:3000', 'https://deck-smd.vercel.app'],
+      // The browser sends only the origin, so drop any path or trailing slash.
+      origin: ['http://localhost:3000', new URL(webUrl).origin],
       credentials: true,
     })
 
@@ -53,7 +57,6 @@ async function bootstrap() {
       .addTag('Comentários', 'Operações relacionadas a comentários')
       .build()
 
-    const configService = app.get(EnvService)
     const port = configService.get('PORT')
 
     if (configService.get('STORAGE_DRIVER') === 'local') {
